@@ -1,5 +1,5 @@
 
-name: Build and Deploy Gotovo
+name: Deploy Gotovo
 
 on:
   push:
@@ -8,8 +8,13 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -38,6 +43,22 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+      - name: Wait for artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages") | .id' | grep -q .; then
+              echo "Artifact is visible"
+              exit 0
+            fi
+            echo "Waiting for artifact... attempt $i"
+            sleep 10
+          done
+          echo "Artifact not found after 120 seconds"
+          exit 1
 
       - name: Deploy
         uses: actions/deploy-pages@v4
