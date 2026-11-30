@@ -1,12 +1,10 @@
 
-name: Unpack and Deploy Gotovo
+name: Build and Deploy Gotovo
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'gotovo-site.zip'
-      - '.github/workflows/deploy.yml'
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,22 +14,30 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unpack site
-        run: |
-          mkdir site
-          unzip -o gotovo-site.zip -d site
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload site
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: dist
 
       - name: Deploy
         uses: actions/deploy-pages@v4
