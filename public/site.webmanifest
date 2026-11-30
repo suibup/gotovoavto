@@ -1,0 +1,9 @@
+{
+  "name": "ГОТОВО — автосервис в Булгаково",
+  "short_name": "ГОТОВО",
+  "icons": [{ "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" }],
+  "theme_color": "#0a0a0b",
+  "background_color": "#0a0a0b",
+  "display": "standalone",
+  "lang": "ru"
+}
